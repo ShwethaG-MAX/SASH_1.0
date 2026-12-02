@@ -2602,6 +2602,7 @@ textarea.cn-in{min-height:96px;resize:vertical;line-height:1.5}
 .cn-urow:hover{background:color-mix(in srgb,var(--cyan) 6%,transparent)}
 .cn-umain{flex:1;min-width:0;display:grid;gap:1px}
 .cn-umain small{color:var(--muted);font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cn-umain small.cn-joined{font-size:.66rem;opacity:.85}
 .cn-uname{border:0;background:none;padding:0;min-height:28px;text-align:left;font:inherit;font-weight:700;color:var(--text);cursor:pointer;justify-self:start}
 .cn-newb{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:.68rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;vertical-align:middle;background:var(--sage);color:#fff}
 .cn-avw{position:relative;flex:none;display:inline-flex}
@@ -18884,9 +18885,13 @@ function myUid(){ var u = fbUser(); return u ? u.uid : ''; }
 function wantPeople(){ return active() && st.tab === 'people' && st.psub === 'people'; }
 function setPS(v){ if(PS !== v){ PS = v; drawPeople(); } }
 /* Publishes THIS student's (signed-in or guest) name / year / branch so other students can find them. */
-var NEW_MS = 7 * 864e5, joinKey = '', pubWait = 0;   /* accounts younger than 7 days get a "New" badge */
+var NEW_MS = 4 * 864e5, joinKey = '', pubWait = 0;   /* accounts younger than 4 days get a "New" badge */
 function joinedMs(u){ var x = u && PD[u], t = x && x.joinedAt; t = t && t.toMillis ? t.toMillis() : +t; return t > 0 ? t : 0; }
 function newBadge(u){ var t = joinedMs(u); return t && Date.now() - t >= 0 && Date.now() - t < NEW_MS ? ' <span class="cn-newb">New</span>' : ''; }
+/* "Joined today / yesterday / 2d ago ..." in calendar days (local time). Empty when the account has no join date yet. */
+function joinedAgo(u){ var t = joinedMs(u); if(!t) return '';
+  var a = new Date(t), b = new Date(), d = Math.round((new Date(b.getFullYear(), b.getMonth(), b.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
+  if(d < 1) return 'Joined today'; if(d === 1) return 'Joined yesterday'; return 'Joined ' + d + 'd ago'; }
 function publishMe(){
   try{
     var db = fb(), u = fbUser(); if(!db || !u) return;   /* guests (anonymous accounts) are listed too, with the name they entered */
@@ -19104,8 +19109,8 @@ function pct(x){ return P.skills.length ? Math.round(100 * x.hit.length / P.skil
 function personCard(x){
   var p = x.p, k = x.k, w = P.skills, mine = !!p[7] && p[7] === myUid();
   var meta = [p[9] ? '@' + esc(p[9]) : '', yl(p[2]), esc(p[1])].filter(Boolean).join(' \u00b7 ') + mutTxt(p[7]) + (w.length ? ' \u00b7 has ' + x.hit.length + ' of ' + w.length + ' selected' : '');
-  var nb = newBadge(p[7]);
-  return '<article class="cn-urow"><span class="cn-avw">' + av(p[0], k, '', p[8]) + (nb ? '<span class="cn-newb cn-newb-av" title="New member">New</span>' : '') + '</span><div class="cn-umain"><button type="button" class="cn-uname" data-vp="' + k + '" aria-label="View profile of ' + esc(p[0]) + '">' + esc(p[0]) + (mine ? ' (you)' : '') + '</button>' + (meta ? '<small>' + meta + '</small>' : '') + '</div>' +
+  var nb = newBadge(p[7]), jl = joinedAgo(p[7]);
+  return '<article class="cn-urow"><span class="cn-avw">' + av(p[0], k, '', p[8]) + (nb ? '<span class="cn-newb cn-newb-av" title="New member">New</span>' : '') + '</span><div class="cn-umain"><button type="button" class="cn-uname" data-vp="' + k + '" aria-label="View profile of ' + esc(p[0]) + '">' + esc(p[0]) + (mine ? ' (you)' : '') + '</button>' + (meta ? '<small>' + meta + '</small>' : '') + (jl ? '<small class="cn-joined">' + jl + '</small>' : '') + '</div>' +
    (mine ? '' : '<span class="hk-btns">' + ivBtn(k) + connBtn(k, 'data-k') + '</span>') + '</article>';
 }
 var pSkSig = null;
