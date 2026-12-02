@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "version": "1.3.8",
-  "releaseUrl": "https://cse-c-hub.web.app/app-releases/1.3.8.zip",
-  "sha256": "fd23918fecd50f24cd7f5c490d55e69753939275f385c4d6615ad3b622d22953",
-  "size": 1736971,
+  "version": "1.4.1",
+  "releaseUrl": "https://cse-c-hub.web.app/app-releases/1.4.1.zip",
+  "sha256": "b8d063d9e1719f945892e06fa237d8cc0f6eb0ec7b999c6156bb988fe5d67970",
+  "size": 1742376,
   "minimumAppVersion": 8,
   "rollback": false,
-  "publishedAt": "2026-11-28T09:22:59.953Z",
-  "signature": "MEUCIQCT5D9PsJKZP2Xp7kJwdvtMJLrg5KOO3zHH21gyhyrwtwIgLQUh2mZVd8hXzPIDaQVaISQN6t0Y7rEd7bHygHu56Ig="
+  "publishedAt": "2026-12-02T16:16:55.635Z",
+  "signature": "MEUCICejUwTIR485JeUYENigAUmXFPDGe14bi+Z/hKrwUygjAiEAus/pBIm+0fP5TlA3qJ1SnGTKfnh6HSZmyhik2WXkCkA="
 }

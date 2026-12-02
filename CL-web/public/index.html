@@ -4268,6 +4268,7 @@ html.ws-on .mg-scene,html.ws-on .mg-scene *,html.ws-on .mg-grid,html.ws-on .mg-n
     </div>
   </div>
   <div class="mobile-menu" id="mobileMenu">
+    <a href="#about" id="mobileAbout"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6h.01"/></svg></span> About</a>
     <a href="#settings"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span> Settings</a>
     <a href="#logout" id="mobileLogout" style="color:#b3261e;font-weight:700">Log out</a>
   </div>
@@ -4628,13 +4629,35 @@ html.ws-on .mg-scene,html.ws-on .mg-scene *,html.ws-on .mg-grid,html.ws-on .mg-n
 
 </div>
 
-<div id="aboutMode" class="hidden">
-  <section class="about-page">
-    <h2 class="section-title">ℹ️ About</h2>
-    <p class="section-sub" style="max-width:640px">This platform brings together the study materials shared for <span data-sec-label="short">CAMPUS LOOP</span> so that students can spend less time searching for resources and more time actually studying. Search → Find → Study → Learn.</p>
-    <div class="about-note">Nothing to say...for feedbacks mail me - <a href="mailto:theg38273@gmail.com">theg38273@gmail.com</a></div>
-    <p class="about-copy" style="margin-top:14px;max-width:640px;font-size:.85rem;color:var(--muted)">&copy; 2026 svs. All rights reserved. Unauthorized copying or reproduction of this website's code, design or content is prohibited.</p>
-  </section>
+<div id="aboutMode" class="hidden" role="dialog" aria-modal="true" aria-labelledby="abTitle">
+  <i class="ab-orb ab-o1" aria-hidden="true"></i><i class="ab-orb ab-o2" aria-hidden="true"></i>
+  <div class="ab-wrap">
+    <section class="ab-hero">
+      <svg class="ab-inf" viewBox="0 0 32 16" aria-hidden="true" focusable="false"><path d="M16 8C13.8 5 11.4 3.5 9 3.5a4.5 4.5 0 0 0 0 9c2.4 0 4.8-1.5 7-4.5"/><path d="M16 8s4.6-4.5 7-4.5a4.5 4.5 0 0 1 0 9c-2.4 0-4.8-1.5-7-4.5"/></svg>
+      <span class="ab-kicker">About</span>
+      <h1 id="abTitle">Campus Loop</h1>
+      <p>Campus Loop brings student life into one place: the study tools you need to stay on track, and the people, teams and opportunities you need to grow beyond the classroom.</p>
+      <div class="ab-flow" aria-label="Search, Find, Study, Learn"><span>Search</span><i>→</i><span>Find</span><i>→</i><span>Study</span><i>→</i><span>Learn</span></div>
+    </section>
+    <section class="ab-built" aria-labelledby="abBuilt">
+      <div class="ab-head"><span></span><h2 id="abBuilt">Built by</h2><span></span></div>
+      <div class="ab-grid">
+      <article class="ab-card" style="--i:0">
+        <div class="ab-av" aria-hidden="true"><span>SV</span></div>
+        <h3>Sanketh VS</h3>
+        <p class="ab-handle">linkedin.com/in/sanketh-vs-522287380</p>
+        <a class="ab-li" href="https://www.linkedin.com/in/sanketh-vs-522287380" target="_blank" rel="noopener noreferrer" aria-label="Sanketh VS on LinkedIn (opens in a new tab)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg><span>View LinkedIn profile</span><svg class="ab-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      </article>
+      <article class="ab-card" style="--i:1">
+        <div class="ab-av" aria-hidden="true"><span>SG</span></div>
+        <h3>Shwetha G</h3>
+        <p class="ab-handle">linkedin.com/in/shwetha-g-983320378</p>
+        <a class="ab-li" href="https://www.linkedin.com/in/shwetha-g-983320378" target="_blank" rel="noopener noreferrer" aria-label="Shwetha G on LinkedIn (opens in a new tab)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg><span>View LinkedIn profile</span><svg class="ab-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      </article>
+      </div>
+    </section>
+    <p class="ab-foot">&copy; 2026 SASH. All rights reserved. Unauthorized copying or reproduction of this website's code, design or content is prohibited.<br>Feedback? <a href="mailto:sankethvs2007@gmail.com">sankethvs2007@gmail.com</a> &middot; <a href="mailto:shwethagh20cl@gmail.com">shwethagh20cl@gmail.com</a></p>
+  </div>
 </div>
 
 <div id="settingsMode" class="hidden">
@@ -21347,7 +21370,7 @@ load();Promise.all([idbGet('cover'),idbGet('photo')]).then(function(r){IMG.cover
    section (cseSection.current()) is restored. Event pages and other overlays are not touched. */
 (function(){
   'use strict';
-  var body=document.body, ids=['settingsMode','clProfile','loginGate','ownerLoginOverlay'], prev=null;
+  var body=document.body, ids=['settingsMode','clProfile','aboutMode','loginGate','ownerLoginOverlay'], prev=null;
   function el(i){ return document.getElementById(i); }
   function coreOpen(){
     for(var i=0;i<ids.length;i++){ var e=el(ids[i]); if(e && !e.classList.contains('hidden') && (ids[i]!=='settingsMode' || e.classList.contains('cl-ov'))) return true; }
@@ -22396,5 +22419,102 @@ html body #sectionConnect .cn-shell:has(#cnPsub:not(.hidden)) .cn-intro{padding-
 .cn-swin .cn-evp-body>.cn-pane:not(.hidden){display:block}
 .cn-swin .cn-evp-body .mt-h:first-child{margin-top:0}
 </style>
+<style id="clAboutCss">
+/* ===== About (opens from the ☰ menu) — Home colour scheme: navy + gold on cream (olive + tan in dark) ===== */
+#aboutMode{position:fixed;inset:0;z-index:9000;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);color:var(--text);padding:calc(64px + env(safe-area-inset-top,0px)) 16px calc(40px + env(safe-area-inset-bottom,0px));isolation:isolate}
+#aboutMode.hidden{display:none !important}
+#aboutMode::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 40% at 50% 0%,color-mix(in srgb,var(--brown) 18%,transparent),transparent 70%),linear-gradient(color-mix(in srgb,var(--accent) 7%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--accent) 7%,transparent) 1px,transparent 1px);background-size:auto,44px 44px,44px 44px;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
+#aboutMode .ab-orb{position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);pointer-events:none;opacity:.28}
+#aboutMode .ab-o1{width:380px;height:380px;background:var(--accent);top:-140px;left:-120px;animation:abFloat 14s ease-in-out infinite}
+#aboutMode .ab-o2{width:340px;height:340px;background:var(--brown);bottom:-130px;right:-110px;animation:abFloat 17s ease-in-out infinite reverse}
+.ab-wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:30px}
+/* hero */
+.ab-hero{position:relative;overflow:hidden;text-align:center;padding:44px 24px 34px;border-radius:26px;color:#fff;background:radial-gradient(120% 90% at 85% -10%,color-mix(in srgb,var(--brown) 55%,transparent),transparent 55%),var(--p2-navy);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),var(--p2-deep,0 24px 50px -24px rgba(16,42,69,.5));animation:abRise .7s var(--p-ease,cubic-bezier(.2,.7,.2,1)) both}
+.ab-hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.16) 50%,transparent 65%);transform:translateX(-120%);animation:abSheen 5.5s 1s ease-in-out infinite}
+.ab-inf{width:74px;height:37px;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}
+.ab-inf path:first-child{stroke:var(--brown)}.ab-inf path:last-child{stroke:#fff}
+.ab-inf path{stroke-dasharray:80;stroke-dashoffset:80;animation:abDraw 1.6s .25s ease forwards}
+.ab-kicker{display:block;font-size:.74rem;font-weight:700;letter-spacing:.28em;text-transform:uppercase;opacity:.82;margin:8px 0 6px}
+.ab-hero h1{margin:0;font-size:clamp(2.1rem,7vw,3.2rem);line-height:1.05;letter-spacing:-.02em;font-family:"Space Grotesk",Inter,sans-serif}
+.ab-hero p{max-width:560px;margin:16px auto 0;font-size:1rem;line-height:1.6;opacity:.92}
+.ab-flow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:22px}
+.ab-flow span{padding:7px 16px;border-radius:999px;font-weight:600;font-size:.88rem;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ab-flow i{font-style:normal;opacity:.7}
+/* built by */
+.ab-head{display:flex;align-items:center;gap:16px;animation:abRise .7s .15s var(--p-ease,ease) both}
+.ab-head span{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--brown))}
+.ab-head span:last-child{background:linear-gradient(270deg,transparent,var(--brown))}
+.ab-head h2{margin:0;font-size:clamp(1.3rem,4.5vw,1.7rem);font-family:"Space Grotesk",Inter,sans-serif;color:var(--accent-dark);letter-spacing:.02em}
+.ab-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:18px}
+.ab-card{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 20px 22px;border-radius:22px;background:var(--p2-surface,var(--card));border:1px solid var(--line);box-shadow:var(--p2-hi,none),var(--p2-deep,0 14px 30px -16px rgba(16,42,69,.3));transition:transform .35s var(--p-ease,ease),box-shadow .35s;animation:abRise .75s calc(.3s + var(--i)*.14s) var(--p-ease,ease) both}
+.ab-card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:var(--p2-edge);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.ab-card:hover{transform:translateY(-6px);box-shadow:var(--p2-hi,none),0 26px 44px -20px rgba(16,42,69,.4)}
+.ab-av{position:relative;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;margin-bottom:16px;color:#fff;background:var(--p2-navy);box-shadow:0 10px 22px -10px rgba(16,42,69,.55),inset 0 1px 0 rgba(255,255,255,.3)}
+.ab-av::before{content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(from 0deg,var(--brown),transparent 40%,var(--brown) 70%,transparent);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));animation:abSpin 7s linear infinite}
+.ab-av span{font:700 1.9rem/1 "Space Grotesk",Inter,sans-serif;letter-spacing:.02em}
+.ab-card h3{margin:0;font-size:1.3rem;font-family:"Space Grotesk",Inter,sans-serif;color:var(--text)}
+.ab-handle{margin:6px 0 20px;font-size:.78rem;color:var(--muted);word-break:break-all}
+.ab-li{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;padding:11px 16px;border-radius:14px;text-decoration:none;font-weight:600;font-size:.92rem;color:#fff;background:var(--p2-navy);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 20px -12px rgba(16,42,69,.6);transition:transform .2s,box-shadow .2s,filter .2s}
+.ab-li svg{width:18px;height:18px;flex:none}
+.ab-li .ab-arr{width:16px;height:16px;transition:transform .25s}
+.ab-li:hover{filter:brightness(1.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 14px 26px -12px rgba(16,42,69,.7)}
+.ab-li:hover .ab-arr{transform:translate(3px,-3px)}
+.ab-li:active{transform:scale(.98)}
+.ab-li:focus-visible,#clAboutBar button:focus-visible{outline:2px solid var(--brown);outline-offset:3px}
+.ab-foot{margin:6px auto 0;max-width:560px;text-align:center;font-size:.8rem;line-height:1.6;color:var(--muted);animation:abRise .7s .6s ease both}
+.ab-foot a{color:var(--accent-dark);font-weight:600;text-decoration:none}.ab-foot a:hover{text-decoration:underline}
+[data-theme="dark"] .ab-hero,[data-theme="dark"] .ab-av,[data-theme="dark"] .ab-li{color:#171613}
+[data-theme="dark"] .ab-inf path:last-child{stroke:#171613}
+[data-theme="dark"] .ab-hero{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 24px 50px -24px rgba(0,0,0,.7)}
+[data-theme="dark"] .ab-flow span{background:rgba(23,22,19,.16);border-color:rgba(23,22,19,.3)}
+#clAboutBar.hidden{display:none !important}
+#clAboutBar{z-index:9100}
+@media (max-width:620px){.ab-grid{grid-template-columns:1fr}.ab-hero{padding:36px 18px 28px;border-radius:22px}#aboutMode{padding-left:12px;padding-right:12px}}
+@keyframes abRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes abFloat{0%,100%{transform:translate(0,0)}50%{transform:translate(36px,28px)}}
+@keyframes abSpin{to{transform:rotate(360deg)}}
+@keyframes abDraw{to{stroke-dashoffset:0}}
+@keyframes abSheen{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){#aboutMode *,#aboutMode::before,.ab-orb{animation:none !important;transition:none !important}.ab-inf path{stroke-dashoffset:0}}
+</style>
+<div id="clAboutBar" class="cl-ovbar hidden"><button type="button" id="abBack">← Back</button><b>About</b></div>
+<script id="clAboutJs">
+(function(){
+'use strict';
+var ab=document.getElementById('aboutMode'), bar=document.getElementById('clAboutBar'), menu=document.getElementById('mobileMenu'), burger=document.getElementById('burger');
+if(!ab||!bar) return;
+document.body.appendChild(ab); document.body.appendChild(bar);   // outside the Campus panel so it opens from any section
+var sy=0;
+function sync(){
+  var open=!ab.classList.contains('hidden');
+  bar.classList.toggle('hidden',!open);
+  document.body.classList.toggle('cl-ov-open',open);
+}
+function openAbout(){
+  try{ if(window.clShell){ clShell.closeSettings(); clShell.closeProfile(true); } }catch(e){}
+  sy=window.pageYOffset||0;
+  ab.classList.remove('hidden'); ab.scrollTop=0; sync();
+  try{ document.getElementById('abBack').focus({preventScroll:true}); }catch(e){}
+}
+function closeAbout(){
+  if(ab.classList.contains('hidden')) return;
+  ab.classList.add('hidden'); sync();
+  try{ if(typeof currentMode!=='undefined' && currentMode==='about') setMode('home'); else window.scrollTo(0,sy); }catch(e){}
+  try{ burger.focus({preventScroll:true}); }catch(e){}
+}
+new MutationObserver(sync).observe(ab,{attributes:true,attributeFilter:['class']});   // also covers #about reached through setMode()
+document.getElementById('abBack').addEventListener('click',closeAbout);
+document.addEventListener('keydown',function(e){ if(e.key==='Escape' && !ab.classList.contains('hidden')) closeAbout(); });
+// ☰ menu → About (capture phase, so the old setMode('about') route never runs)
+document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('a[href="#about"]'); if(!a) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if(menu) menu.classList.remove('open'); if(burger) burger.setAttribute('aria-expanded','false');
+  openAbout();
+},true);
+window.clAbout={open:openAbout,close:closeAbout};
+sync();
+})();
+</script>
 </body>
 </html>
