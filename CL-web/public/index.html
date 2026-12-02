@@ -10042,7 +10042,8 @@ service cloud.firestore{
     match /publicProfiles/{uid}{
       allow read: if request.auth!=null && request.auth.token.firebase.sign_in_provider!='anonymous';
       allow create, update: if request.auth!=null && request.auth.uid==uid && request.auth.token.firebase.sign_in_provider!='anonymous'
-        && request.resource.data.keys().hasOnly(['name','year','branch','updatedAt'])
+        && request.resource.data.keys().hasOnly(['name','year','branch','username','joinedAt','updatedAt'])
+        && (!('joinedAt' in request.resource.data) || request.resource.data.joinedAt is number)
         && request.resource.data.name is string && request.resource.data.name.size()>=1 && request.resource.data.name.size()<=40
         && (!('year' in request.resource.data) || request.resource.data.year in ['1','2'])
         && (!('branch' in request.resource.data) || request.resource.data.branch in ['CSE','CSEAIML','ISE','ECE','EEE','EI','CV','IP','ENV','BT','CTM','ME','PST','CSBS'])
@@ -18884,7 +18885,8 @@ function wantPeople(){ return active() && st.tab === 'people' && st.psub === 'pe
 function setPS(v){ if(PS !== v){ PS = v; drawPeople(); } }
 /* Publishes THIS student's (signed-in or guest) name / year / branch so other students can find them. */
 var NEW_MS = 7 * 864e5, joinKey = '';   /* accounts younger than 7 days get a "New" badge */
-function newBadge(u){ var x = u && PD[u], t = x && +x.joinedAt; return t && Date.now() - t >= 0 && Date.now() - t < NEW_MS ? ' <span class="cn-newb">New</span>' : ''; }
+function joinedMs(u){ var x = u && PD[u], t = x && x.joinedAt; t = t && t.toMillis ? t.toMillis() : +t; return t > 0 ? t : 0; }
+function newBadge(u){ var t = joinedMs(u); return t && Date.now() - t >= 0 && Date.now() - t < NEW_MS ? ' <span class="cn-newb">New</span>' : ''; }
 function publishMe(){
   try{
     var db = fb(), u = fbUser(); if(!db || !u) return;   /* guests (anonymous accounts) are listed too, with the name they entered */
@@ -18898,8 +18900,8 @@ function publishMe(){
     var doc = {name:nm, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}; if(yr) doc.year = yr; if(br) doc.branch = br; if(un) doc.username = un;
     db.collection('publicProfiles').doc(u.uid).set(doc, {merge:true}).catch(function(e){ pubKey = ''; console.warn('[Connect] could not publish profile', e && e.code); });
     var ct = u.metadata && u.metadata.creationTime ? Date.parse(u.metadata.creationTime) : 0;
-    if(ct && Date.now() - ct < NEW_MS && !(PD[u.uid] && PD[u.uid].joinedAt) && joinKey !== u.uid){ joinKey = u.uid;
-      db.collection('publicProfiles').doc(u.uid).set({joinedAt:ct, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true}).catch(function(e){ console.warn('[Connect] could not save join date', e && e.code); }); }
+    if(ct && !(PD[u.uid] && PD[u.uid].joinedAt) && joinKey !== u.uid){ joinKey = u.uid;   /* every account stores its creation date once, so the list can be ordered by it */
+      db.collection('publicProfiles').doc(u.uid).set({joinedAt:ct, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true}).catch(function(e){ joinKey = ''; console.warn('[Connect] could not save join date', e && e.code); }); }
   }catch(e){ pubKey = ''; }
 }
 var PD = {}, PL = null, PLuid = '', UT = {};
@@ -19122,7 +19124,7 @@ function drawPeople0(){
     return;
   }
   var rows = peopleRows(), any = P.q || P.skills.length || P.years.length;
-  rows.sort(function(a, b){ return (newBadge(b.p[7]) ? 1 : 0) - (newBadge(a.p[7]) ? 1 : 0) || b.hit.length - a.hit.length || pct(b) - pct(a) || a.p[0].localeCompare(b.p[0]); });
+  rows.sort(function(a, b){ return joinedMs(b.p[7]) - joinedMs(a.p[7]) || b.hit.length - a.hit.length || pct(b) - pct(a) || a.p[0].localeCompare(b.p[0]); });   /* newest account first */
   $('#cnPsum').innerHTML = '<span>' + rows.length + ' ' + (rows.length === 1 ? 'student' : 'students') + (P.q ? ' for \u201c' + esc(P.q) + '\u201d' : '') + (P.years.length ? ' in ' + P.years.map(esc).join(' or ') : '') + (P.skills.length ? ' with ' + P.skills.map(esc).join(' or ') : '') + '</span>' + (any ? '<button type="button" class="cn-link" data-reset="1">Clear filters</button>' : '');
   $('#cnPgrid').innerHTML = rows.length ? rows.map(personCard).join('') : ''; $('#cnPgrid').className = rows.length ? 'cn-ulist' : '';
   $('#cnPempty').innerHTML = rows.length ? '' : (PF.length ? empty('\uD83D\uDD0D', 'No students match', 'Try a different name or clear your filters.', '<button class="cn-btn pri" type="button" data-reset="1">Clear filters</button>') : empty('\uD83D\uDC65', 'No students yet', 'Students appear here after they join Campus Loop.'));
