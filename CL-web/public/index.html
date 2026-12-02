@@ -18884,7 +18884,7 @@ function myUid(){ var u = fbUser(); return u ? u.uid : ''; }
 function wantPeople(){ return active() && st.tab === 'people' && st.psub === 'people'; }
 function setPS(v){ if(PS !== v){ PS = v; drawPeople(); } }
 /* Publishes THIS student's (signed-in or guest) name / year / branch so other students can find them. */
-var NEW_MS = 7 * 864e5, joinKey = '';   /* accounts younger than 7 days get a "New" badge */
+var NEW_MS = 7 * 864e5, joinKey = '', pubWait = 0;   /* accounts younger than 7 days get a "New" badge */
 function joinedMs(u){ var x = u && PD[u], t = x && x.joinedAt; t = t && t.toMillis ? t.toMillis() : +t; return t > 0 ? t : 0; }
 function newBadge(u){ var t = joinedMs(u); return t && Date.now() - t >= 0 && Date.now() - t < NEW_MS ? ' <span class="cn-newb">New</span>' : ''; }
 function publishMe(){
@@ -18896,12 +18896,14 @@ function publishMe(){
     if(yr !== '1' && yr !== '2') yr = '';
     if(BR.indexOf(br) < 0) br = '';
     var un = (window.cseUname && cseUname.get()) || '';
-    var key = u.uid + '|' + nm + '|' + yr + '|' + br + '|' + un; if(key === pubKey) return; pubKey = key;
+    var key = u.uid + '|' + nm + '|' + yr + '|' + br + '|' + un;
     var doc = {name:nm, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}; if(yr) doc.year = yr; if(br) doc.branch = br; if(un) doc.username = un;
-    db.collection('publicProfiles').doc(u.uid).set(doc, {merge:true}).catch(function(e){ pubKey = ''; console.warn('[Connect] could not publish profile', e && e.code); });
+    if(Date.now() < pubWait) return;
+    if(key !== pubKey){ pubKey = key;
+    db.collection('publicProfiles').doc(u.uid).set(doc, {merge:true}).catch(function(e){ pubKey = ''; pubWait = Date.now() + 60000; console.warn('[Connect] could not publish profile', e && e.code); try{ toast('Could not update your People profile (' + (e && e.code || 'error') + '). Check the Firestore rules.'); }catch(_){} }); }   /* retry once a minute, not every 3 s */
     var ct = u.metadata && u.metadata.creationTime ? Date.parse(u.metadata.creationTime) : 0;
     if(ct && !(PD[u.uid] && PD[u.uid].joinedAt) && joinKey !== u.uid){ joinKey = u.uid;   /* every account stores its creation date once, so the list can be ordered by it */
-      db.collection('publicProfiles').doc(u.uid).set({joinedAt:ct, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true}).catch(function(e){ joinKey = ''; console.warn('[Connect] could not save join date', e && e.code); }); }
+      db.collection('publicProfiles').doc(u.uid).set({joinedAt:ct, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true}).catch(function(e){ joinKey = ''; pubKey = ''; pubWait = Date.now() + 60000; console.warn('[Connect] could not save join date', e && e.code); try{ toast('Could not save join date (' + (e && e.code || 'error') + '). Publish the updated Firestore rules.'); }catch(_){} }); }
   }catch(e){ pubKey = ''; }
 }
 var PD = {}, PL = null, PLuid = '', UT = {};

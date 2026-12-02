@@ -250,7 +250,7 @@ service cloud.firestore{
           && (!(p in d) || (d[p] is string && (d[p]=='' || d[p].matches('^profileImages/' + uid + '/' + kind + '_[0-9]{10,15}[.](jpg|png|webp)$'))));
       }
       function ppOk(d){
-        return d.keys().hasOnly(['name','username','year','branch','updatedAt','headline','college','course','yearLabel','location','bio','about','skills','interests','projects','education','exp','photo','pt','photoUrl','photoPath','coverUrl','coverPath'])
+        return d.keys().hasOnly(['name','username','year','branch','updatedAt','headline','college','course','yearLabel','location','bio','about','skills','interests','projects','education','exp','photo','pt','photoUrl','photoPath','coverUrl','coverPath','joinedAt'])
           && d.name is string && d.name.size()>=1 && d.name.size()<=40
           && (!('username' in d) || (d.username is string && d.username.matches('^[a-z][a-z0-9_]{2,19}$')
                 && existsAfter(/databases/$(db)/documents/usernames/$(d.username))
@@ -264,14 +264,18 @@ service cloud.firestore{
           && ppList(d,'skills',30) && ppList(d,'interests',30) && ppList(d,'projects',20) && ppList(d,'education',10) && ppList(d,'exp',30)
           && (!('photo' in d) || (d.photo is string && d.photo.size()<=30000 && (d.photo=='' || d.photo.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$'))))
           && (!('pt' in d) || d.pt is number)
+          && (!('joinedAt' in d) || (d.joinedAt is number && d.joinedAt>0 && d.joinedAt<=request.time.toMillis()))   // account-creation date (ms), drives People order + the New badge
           // Profile photo / cover live in Firebase Storage (profileImages/{uid}/photo_<ms>.jpg | cover_<ms>.jpg, see the storage rules). The doc keeps the download URL + path.
           && ppImg(d,'photoUrl','photoPath','photo',uid) && ppImg(d,'coverUrl','coverPath','cover',uid)
           && d.updatedAt==request.time;
       }
       // Every signed-in user, guests included, can read profiles (People list + full profile, live). Only the owner can write their own.
       allow read: if request.auth!=null;
-      allow create, update: if request.auth!=null && request.auth.uid==uid
+      allow create: if request.auth!=null && request.auth.uid==uid
         && ppOk(request.resource.data);
+      allow update: if request.auth!=null && request.auth.uid==uid
+        && ppOk(request.resource.data)
+        && (!('joinedAt' in resource.data) || request.resource.data.joinedAt==resource.data.joinedAt);   // the join date is written once and never changed
       allow delete: if (request.auth!=null && request.auth.uid==uid) || isOwner();
     }
     // ---- Cross-device account sync: one doc per synced key, readable/writable ONLY by that Auth UID, never by guests (anonymous) ----
