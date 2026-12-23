@@ -1,255 +1,259 @@
 <div align="center">
 
-<img src="../assets/banner-web.svg" alt="Campus Loop Web" width="100%"/>
+<img src="../assets/web-banner.svg" alt="Campus Loop Web, with Sheynix" width="100%"/>
 
-<br/>
+![Firebase](https://img.shields.io/badge/Firebase-6d28d9?style=for-the-badge&logo=firebase&logoColor=white)
+![Node](https://img.shields.io/badge/Node-22-4f46e5?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![JavaScript](https://img.shields.io/badge/Vanilla_JS-2563eb?style=for-the-badge&logo=javascript&logoColor=white)
 
-[![Live](https://img.shields.io/badge/Live-cse--c--hub.web.app-7c6cff?style=for-the-badge&logo=firebase&logoColor=white)](https://cse-c-hub.web.app)
-[![License: MIT](https://img.shields.io/badge/License-MIT-22d3ee?style=for-the-badge)](../LICENSE)
-[![Firebase](https://img.shields.io/badge/Firebase-Hosting%20·%20Auth%20·%20Firestore-ffca28?style=for-the-badge&logo=firebase&logoColor=black)](https://firebase.google.com)
-[![Node](https://img.shields.io/badge/Cloud%20Functions-Node%2022-5fa04e?style=for-the-badge&logo=nodedotjs&logoColor=white)](#-backend-codebases)
-[![Vanilla JS](https://img.shields.io/badge/Frontend-Vanilla%20JS-f7df1e?style=for-the-badge&logo=javascript&logoColor=black)](public/index.html)
-
-**The Campus Loop web app and every backend service behind it.**
-
-[⬅ Platform overview](../README.md) &nbsp;·&nbsp; [📱 Android app](../CL-app/README.md)
-
-<img src="../assets/divider.svg" alt="" width="100%"/>
+**[Open the site](https://cse-c-hub.web.app)** · [Project overview](../README.md) · [Android app](../CL-app/README.md)
 
 </div>
 
-## 📖 Overview
+<p align="center"><img src="../assets/web-start.svg" width="100%" alt="Sheynix says: This is the web side One web page holds the whole interface. Firebase keeps the data and runs the trusted work behind it."/></p>
 
-`CL-web` is the home of the Campus Loop **web app** and its **serverless backend**. The entire front end lives in a single self-contained file — [`public/index.html`](public/index.html) (≈17k lines, vanilla JS, no build step) — and talks to Firebase directly plus five Cloud Functions codebases for anything that must be trusted.
+## Contents
 
-| | |
+[Overview](#overview) · [Architecture](#architecture) · [Features](#features-and-how-they-work) · [Data and security](#data-and-security) · [Setup and deployment](#setup-and-deployment) · [Troubleshooting](#troubleshooting)
+
+## Overview
+
+`CL-web` holds the web app, seven Cloud Functions codebases, security rules, indexes, tests and maintenance tools.
+
+| Path | Purpose |
 |---|---|
-| **Firebase project** | `cse-c-hub` |
-| **Hosting** | <https://cse-c-hub.web.app> |
-| **Front end** | One `index.html`, Firebase JS SDK 10.14.1 (compat), no bundler |
-| **Backend** | 5 Cloud Functions codebases · Firestore rules + indexes · Cloud Scheduler jobs |
-| **Auth** | Email/Password · Google · Anonymous (Guest) · custom claims for `owner` |
+| `public/index.html` | The whole interface: HTML, CSS and JavaScript in one file |
+| `public/version.json` | Signed description of the latest Android web release |
+| `public/app-releases/` | Release ZIPs for the Android app |
+| `public/docs/` | Academic calendar PDF |
+| `functions-*/` | Server code, one folder per codebase |
+| `firestore.rules`, `storage.rules` | Access control |
+| `firestore.indexes.json` | Composite indexes and expiry (TTL) settings |
+| `scripts/` | Project checks, back-fills, account tests |
+| `tools/` | Release tool and study material importers |
 
-<div align="center"><img src="../assets/divider.svg" alt="" width="100%"/></div>
+There is no build step for the site. What you edit in `public/index.html` is what gets served.
 
-## ✨ Features
+<p align="center"><img src="../assets/divider-glow.svg" width="100%" alt=""/></p>
 
-### Sections
+## Architecture
+
+<p align="center"><img src="../assets/web-arch.svg" width="100%" alt="Sheynix says: How the pieces talk The page reads and writes Firestore. Anything that needs trust goes through a Cloud Function."/></p>
 
 ```mermaid
-flowchart LR
-    subgraph Campus
-      direction TB
-      A1[📅 Schedule] --- A2[📚 Study Materials] --- A3[🏆 Contests] --- A4[💬 Community]
-    end
-    subgraph Home
-      direction TB
-      B1[⏰ Next Classes] --- B2[✨ Sheynix] --- B3[🎟️ Upcoming Events]
-    end
-    subgraph Connect
-      direction TB
-      C1[📝 Posting] --- C2[🤝 Teams] --- C3[🧭 Discover]
-    end
-    Campus --> Home --> Connect
-```
-
-| Section | What you get |
-|---|---|
-| 📅 **Schedule** | Timetable · Event Calendar (academic events first) · Tasks + **My Calendar** · Attendance (subject stats, log previous attendance, extra & substitute classes, settings) |
-| 📚 **Study Materials** | Subject cards from your timetable · browse / favourites / recently accessed · important notes · **P-cycle / C-cycle** switch for first-years |
-| 🏆 **Contests** | **Daily Quiz** · **Tests** from uploaded papers · **Leaderboards** (daily / weekly / overall) · **Total XP** |
-| 💬 **Community** | Year-locked chats + common chat · LinkLearn · Exam Q&A · reactions, typing, reports, warnings, restrictions |
-| ⏰ **Home** | Next Classes from your timetable · **Sheynix** companion card · next three Upcoming Events |
-| 🧭 **Connect** | **Discover** (Articles + Events) is live · **Posting**, **Teams** & **Events** are a UI preview using in-memory sample data |
-| ⚙️ **Settings & About** | Academic profile, appearance (Default / Blaze / Aqua · Light / Dark), notifications, backup & restore, logout |
-
-### Highlights
-
-- ✨ **Sheynix** — a living 3D mascot with an AI chat sheet, themed to Default / Blaze / Aqua.
-- 🔐 **Three ways in** — Email, Google, or Guest. A guest who registers or links Google **keeps the same account and progress**.
-- ☁️ **Cross-device sync** — attendance, tasks, notes, favourites, theme and more sync per user (`userData/{uid}/items/{key}`), plus JSON **backup & restore**.
-- 🧭 **First-run onboarding** — profile (name / year / branch / section / batch) and a guided tour.
-- 🔔 **Notifications** — in-app centre; on Android also class reminders and FCM pushes.
-- 🧑‍🏫 **Role dashboards** — CR, Admin and Owner tooling for resources, quizzes, announcements and moderation.
-
-<div align="center"><img src="../assets/divider.svg" alt="" width="100%"/></div>
-
-## 🏗️ Architecture
-
-```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#ede9fe','primaryBorderColor':'#7c3aed','primaryTextColor':'#1e1b4b','secondaryColor':'#dbeafe','tertiaryColor':'#eff6ff','tertiaryTextColor':'#1e1b4b','lineColor':'#6366f1','actorBkg':'#ede9fe','actorBorder':'#7c3aed','actorTextColor':'#1e1b4b','signalColor':'#6366f1','signalTextColor':'#6366f1'}}}%%
 flowchart TB
-    U([👩‍🎓 Student]) --> SPA["public/index.html"]
-    SPA --> AUTH[Firebase Auth]
-    SPA --> FS[(Firestore)]
-    SPA -- callable --> Q[quiz]
-    SPA -- callable --> S[syllabus]
-    SPA -- callable --> T[test]
-    SPA -- callable --> C[community]
-    SPA -- callable --> D[discover]
-    SPA --> SHX["Sheynix worker"]
-    Q & S & T & C & D --> FS
-    D --> EXT["DEV.to · Hacker News · NewsData.io"]
-    Q & T -.optional.-> AI["AI providers"]
-    SCH(["⏱ Cloud Scheduler"]) --> Q & D
+    U[Browser or Android WebView] --> H[Firebase Hosting]
+    U --> A[Firebase Auth]
+    U -->|reads and allowed writes| DB[(Firestore)]
+    U -->|media and images| S[(Storage)]
+    U -->|callables| F[Cloud Functions in asia-south1]
+    F --> DB
+    F --> M[Cloud Messaging]
+    F --> N[News sources and optional AI]
+    U --> X[Sheynix worker]
+    U --> E[Event feed servers]
 ```
 
-### ☁️ Backend codebases
+The Sheynix worker and the event feed servers are external. Their code is not in this repository.
 
-All five are declared in [`firebase.json`](firebase.json).
+### Inside `index.html`
 
-| Codebase | Folder | Responsibilities |
+The file is split into named `<script>` blocks, so you can search for the block you need.
+
+| Area | Script ids |
+|---|---|
+| Sign-in and accounts | `loginGateJs`, `cseAccountJs`, `unameJs`, `adminsJs` |
+| Navigation and shell | `sectionNavJs`, `clShellJs`, `appShellDetect` |
+| Look and feel | `themeManager`, `appearanceJs`, `themeMenuJs`, `smoothUiJs` |
+| Sheynix | `shxJs`, `shxFabJs`, `livingAvatarJs`, `dragonAvatarJs` |
+| Contests | `quizJs`, `quizAdminJs`, `testJs`, `testAdminJs`, `xpHubJs` |
+| Community | `chatModJs`, `chatEnhanceJs`, `announcementsJs` |
+| Connect | `connectJs`, `teamsUiJs`, `discoverJs` |
+| About | `clAboutJs` |
+
+<p align="center"><img src="../assets/divider-glow.svg" width="100%" alt=""/></p>
+
+## Features and how they work
+
+<p align="center"><img src="../assets/web-feat.svg" width="100%" alt="Sheynix says: A tour of the screens Study tools, contests, chats, teams and events. Here is what each one does and how it behaves."/></p>
+
+### Sign-in and accounts
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#ede9fe','primaryBorderColor':'#7c3aed','primaryTextColor':'#1e1b4b','secondaryColor':'#dbeafe','tertiaryColor':'#eff6ff','tertiaryTextColor':'#1e1b4b','lineColor':'#6366f1','actorBkg':'#ede9fe','actorBorder':'#7c3aed','actorTextColor':'#1e1b4b','signalColor':'#6366f1','signalTextColor':'#6366f1'}}}%%
+flowchart LR
+    A[Open site] --> B{Role}
+    B --> S[Student]
+    B --> C[CR]
+    B --> D[Admin]
+    S --> E[Email or Google]
+    S --> G[Guest]
+    E --> P{Profile complete?}
+    P -->|No| O[Onboarding]
+    P -->|Yes| H[Home]
+    O --> H
+    G -->|link account later| P
+```
+
+- Profiles are keyed by user ID. Guests who upgrade keep their ID and progress.
+- Accounts sync attendance, tasks, notes, favourites, saved events and preferences to `userData/{uid}/items`. Guests are not synced.
+- Logging out clears personal local data.
+
+### Study tools
+
+- Timetable, academic calendar, tasks, personal calendar and daily notes.
+- Attendance tracking with extra, substitute and previous classes.
+- Study materials with favourites and recents, plus staff editing.
+
+### Daily Quiz
+
+- Three questions per quiz. Days and times follow IST.
+- First-year students share one group. Second-year CSE, CSE AIML and ISE share another.
+- Admins write questions, or generate drafts with an AI provider and review them.
+- Answer keys stay on the server until a student submits.
+
+| Time (IST) | Job |
+|---|---|
+| 00:00 | Daily rollover |
+| Every hour at :15 | Make sure today’s quiz exists |
+| 08:00 | Results notification |
+| 18:00 | Evening reminder |
+| 21:30 | Last call |
+
+Default XP by rank (the admin can change these):
+
+| Rank | 1 | 2 | 3 | 4 to 10 | 11 to 25 | Participation |
+|---|---|---|---|---|---|---|
+| XP | 100 | 80 | 65 | 40 | 25 | 10 |
+
+### Tests
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#ede9fe','primaryBorderColor':'#7c3aed','primaryTextColor':'#1e1b4b','secondaryColor':'#dbeafe','tertiaryColor':'#eff6ff','tertiaryTextColor':'#1e1b4b','lineColor':'#6366f1','actorBkg':'#ede9fe','actorBorder':'#7c3aed','actorTextColor':'#1e1b4b','signalColor':'#6366f1','signalTextColor':'#6366f1'}}}%%
+sequenceDiagram
+    participant A as Admin
+    participant F as Functions
+    participant S as Student
+    A->>F: testExtract (PDF or DOCX, up to 6 MB)
+    F-->>A: Draft questions
+    A->>F: testSetStatus published
+    S->>F: testStart
+    F-->>S: Questions without answers, deadline
+    S->>F: testSubmit
+    F-->>S: Score, review, rank
+```
+
+- One attempt per student per test, timed by the server with a two minute grace period.
+- Without an AI key, a rule-based parser reads numbered questions and options.
+- Test XP is 10 for answering, plus up to 40 by percentage.
+
+### Community
+
+- Rooms: Common Chat (`linklearn`), First Year (`year1`) and Second Year (`year2`). Rules keep year rooms private.
+- Replies, reactions, typing indicators, media and view-once messages.
+- Exam Q&A, upcoming exams and LinkLearn links.
+- Reports go to admins, who can warn, delete, restrict or dismiss. Actions are logged.
+
+### Connect
+
+- **People:** unique usernames, public profiles, connections and suggestions.
+- **Teams:** requests, invites, roles, leadership transfer and reminders. Capacity is enforced in server transactions. Team size can be 2 to 20.
+- **Events:** live feed listings and admin-managed hackathons, with team registration, shared plans and results.
+- **Articles:** news from DEV.to, Hacker News and NewsData.io, refreshed at 05:30 IST and checked every 6 hours. Three reports from different students hide a comment.
+
+<p align="center"><img src="../assets/divider-glow.svg" width="100%" alt=""/></p>
+
+## Data and security
+
+<p align="center"><img src="../assets/web-data.svg" width="100%" alt="Sheynix says: Where your data goes Firestore rules decide who can read and write. Scores and teams are changed by the server only."/></p>
+
+| Area | Main collections | Who changes them |
 |---|---|---|
-| `quiz` | [`functions-quiz/`](functions-quiz) | Year-specific Daily Quiz: start / submit / review, stats, leaderboards, AI question generation, admin (generate, edit, publish, finalize, correct, delete, settings), daily rollover, evening & last-call reminders, morning results |
-| `syllabus` | [`functions-syllabus/`](functions-syllabus) | Total-XP summary (`xpGetSummary`), de-duplicated XP ledger |
-| `test` | [`functions-test/`](functions-test) | Upload → extract questions from **PDF / DOCX / TXT** (AI or rule-based fallback) → start / submit / score, per-student results, reset attempts, publish / delete |
-| `community` | [`functions-community/`](functions-community) | Chat moderation and message reports |
-| `discover` | [`functions-discover/`](functions-discover) | News ingestion & normalisation, daily refresh, anonymous comments, reporting & moderation |
+| Accounts | `userProfiles`, `publicProfiles`, `usernames`, `userData` | The owner of the account, checked by rules |
+| Quiz | `dailyQuizzes`, `quizAnswerKeys`, `quizAttempts`, `quizBoards` | Functions |
+| Tests | `tests`, `testAttempts`, `testResults`, `testStats` | Functions; admins edit some test fields |
+| XP | `xpTotals`, `quizXpLedger` | Functions |
+| Community | `chatRooms`, `chatReports`, `chatModerationLog` | Students post; functions moderate |
+| Teams | `teams`, `teamRequests`, `teamInvites`, `eventRegistrations` | Functions for membership; members for plans |
+| Content | `studyMaterials`, `announcements`, `manualHackathons`, `discoverArticles` | Staff or functions |
 
-### 🏅 XP rules
+- Admin means the Auth custom claim `owner: true`.
+- Only the main admin can grant or revoke admin access.
+- Uploads are limited by type and size in `storage.rules`.
+- Keep service-account files and `.release-keys/` out of Git.
 
-- Per unit test: `10 + round(percentage × 40 / 100)` (0 if nothing was answered).
-- A unit pays at most its **best-ever** XP; a better retake adds only the improvement.
-- **Total XP** = Test XP + Daily Quiz XP. The browser never calculates or writes XP.
-- Tunable at runtime through Firestore `syllabusConfig/settings.xp`.
+### Functions
 
-### 🧭 Discover
+| Codebase | Main functions |
+|---|---|
+| `account` | `accountDelete`, `adminGrant`, `adminRevoke`, `adminList` |
+| `community` | `chatReport`, `chatModerate` |
+| `discover` | `discoverRefresh`, `discoverPostComment`, moderation calls |
+| `quiz` | `quizGetToday`, `quizStart`, `quizSubmit`, `quizAdmin*` |
+| `syllabus` | `xpGetSummary` |
+| `teams` | `teamCreate`, request and invite calls, `peerFollowers` |
+| `test` | `testExtract`, `testStart`, `testSubmit` |
 
-- The **backend** fetches, normalises and de-duplicates articles (document id = hash of the cleaned URL); browsers never call news APIs.
-- Auto-refresh: `discoverDailyRefresh` at **05:30 IST**, `discoverEnsureFresh` every **6 h**; manual refresh uses one global lock with a cool-down.
-- Comments are **anonymous** publicly; posting is rate-limited (5/min, 40/h), spam-checked, and three different reporters auto-hide a comment.
+See [API-CONTRACT.md](API-CONTRACT.md) and [ACCOUNTS-SYNC.md](ACCOUNTS-SYNC.md). Parts of them are older than the code.
 
-<div align="center"><img src="../assets/divider.svg" alt="" width="100%"/></div>
+<p align="center"><img src="../assets/divider-glow.svg" width="100%" alt=""/></p>
 
-## 🚀 Getting started
+## Setup and deployment
 
-### Prerequisites
+<p align="center"><img src="../assets/web-run.svg" width="100%" alt="Sheynix says: Run it yourself Install the packages, add your secrets, test, then deploy. Take it one step at a time."/></p>
 
-- **Node.js 22** and the Firebase CLI: `npm i -g firebase-tools`
-- A Firebase project on the **Blaze** plan
-- **Authentication** → enable **Anonymous**, **Email/Password** and **Google**; add your hosting domains under *Authorized domains*
-- **Firestore** created; your web config placed in `FIREBASE_CONFIG` inside `public/index.html`
-
-### Secrets (Firebase Secret Manager)
-
-| Secret | Used by | Notes |
-|---|---|---|
-| `QUIZ_AI_API_KEY` | `quiz`, `test` | Optional AI generation / extraction. Without it, the rule-based extractor is used |
-| `NEWSDATA_API_KEY` | `discover` | Free key from newsdata.io — set to `none` to run on DEV.to + Hacker News only |
+You need Node.js 22, the Firebase CLI and a Firebase project on the Blaze plan for scheduled functions and secrets.
 
 ```bash
+cd CL-web
+for d in functions-*/; do (cd "$d" && npm ci); done
 firebase functions:secrets:set QUIZ_AI_API_KEY
-firebase functions:secrets:set NEWSDATA_API_KEY
+firebase functions:secrets:set NEWSDATA_API_KEY   # use "none" to skip NewsData
 ```
 
-### Install & validate (deploys nothing)
+For your own project, change `.firebaserc` and the Firebase config in `index.html`. Enable Email/Password, Google and Anonymous sign-in, and add your domains to the authorised list.
+
+### Test
 
 ```bash
-(cd functions-quiz      && npm ci)
-(cd functions-syllabus  && npm ci)
-(cd functions-test      && npm ci)
-(cd functions-community && npm ci)
-(cd functions-discover  && npm ci)
-
-bash scripts/check-all.sh   # JSON · JS syntax (functions + inline page scripts) · unit tests
+for d in account community discover syllabus teams test; do (cd functions-$d && npm test); done
+(cd functions-quiz && node test-notify.js)
+(cd tests-quiz-year && npm install && npm test)
+bash scripts/check-all.sh
 ```
+
+These use stand-ins for Firebase. Test rules and sign-in separately.
 
 ### Deploy
 
-Order matters — **rules and indexes first, then functions, then hosting.**
-
 ```bash
-firebase deploy --only firestore:rules,firestore:indexes
+firebase deploy --only firestore,storage
 firebase deploy --only functions
 firebase deploy --only hosting
 ```
 
-> Index builds take a few minutes; until they finish, leaderboards and Discover show an index error — just retry.
+Deploy rules and functions before the site when a change depends on them. Android releases are made with `tools/release/release.mjs`; see the [app README](../CL-app/README.md).
 
-### Local preview
+<p align="center"><img src="../assets/divider-glow.svg" width="100%" alt=""/></p>
 
-```bash
-firebase emulators:start --only hosting
-# or simply serve ./public with any static server
-```
+## Troubleshooting
 
-<div align="center"><img src="../assets/divider.svg" alt="" width="100%"/></div>
+<p align="center"><img src="../assets/web-help.svg" width="100%" alt="Sheynix says: Stuck? Look here Common errors and their fixes, plus the things that are still unfinished. You’ve got this!"/></p>
 
-## 🔒 Security model
-
-| Area | Rule |
+| Problem | Try this |
 |---|---|
-| **XP & leaderboards** | Client writes denied; Cloud Functions only |
-| **Leaderboards** | Students read only their **own academic year**; owner can read all |
-| **Discover** | Articles, authors, reports are server-only; comments anonymous in the public doc |
-| **Roles** | `owner` is a Firebase **custom claim**; CR accounts are invite-based |
-| **Secrets** | Firebase Secret Manager; `.env*`, service accounts and `.release-keys/` are git-ignored |
+| “Discover service is not reachable” | Deploy `functions:discover` |
+| Index error on a leaderboard or Discover | Wait for the index to finish building |
+| Leaderboard asks for an academic year | Re-select the year in Settings, Academic profile |
+| Google sign-in fails for your own domain | Add it to Auth authorised domains |
 
-The source of truth is [`firestore.rules`](firestore.rules); composite indexes and TTL overrides live in [`firestore.indexes.json`](firestore.indexes.json).
+### Known gaps
 
-## 📦 Shipping to the Android app
+- Source for the connection functions (`connSend`, `connRespond`, `connCancel`, `connRemove`, `connSuggest`, `connMutuals`) is not in this repository.
+- The PDF round-trip test in `functions-test` fails with `bad XRef entry`.
+- `tests-quiz-year` last reported 23 passed and 5 failed.
 
-The same `public/index.html` powers the Android app. A signed release pipeline in [`tools/release/`](tools/release) builds, verifies and publishes over-the-air updates:
+## License
 
-```bash
-node tools/release/release.mjs init  --android ../CL-app   # once: create signing key, embed PUBLIC key in the app
-node tools/release/release.mjs build   1.0.3               # build + verify the ZIP locally
-node tools/release/release.mjs publish 1.0.3               # deploy ZIP, verify it live, then sign + deploy version.json
-node tools/release/release.mjs rollback 1.0.2              # point every device at an older release
-node tools/release/release.mjs verify                      # inspect what is live right now
-```
-
-Published releases live in `public/app-releases/` and are described by `public/version.json` (served with `no-cache`). See [CL-app](../CL-app/README.md) for how devices consume them.
-
-## 🧪 Testing
-
-| Suite | Command |
-|---|---|
-| Everything offline | `bash scripts/check-all.sh` |
-| Discover | `cd functions-discover && npm test` |
-| Syllabus / XP | `cd functions-syllabus && npm test` |
-| Test backend (incl. real PDF/DOCX round-trips) | `cd functions-test && npm test` |
-| Community | `cd functions-community && npm test` |
-| Quiz-year scenarios | see [`tests-quiz-year/`](tests-quiz-year) |
-| Account flows | [`scripts/account-tests/`](scripts/account-tests) |
-
-CI: **GitHub Actions** deploy to Firebase Hosting on merge, and create preview channels on pull requests (see [`.github/workflows/`](.github/workflows)).
-
-## 🗂️ Folder map
-
-```text
-CL-web/
-├── public/
-│   ├── index.html              ← the whole front end
-│   ├── version.json            ← signed OTA manifest
-│   ├── app-releases/           ← 1.0.0 · 1.0.1 · 1.0.2 …
-│   └── docs/                   ← academic calendar PDF
-├── functions-quiz/  functions-syllabus/  functions-test/
-├── functions-community/  functions-discover/
-├── firestore.rules  firestore.indexes.json  firebase.json
-├── tools/release/  tools/aiml-import/  tools/ise-import/
-├── scripts/                    ← check-all.sh · XP back-fills · account tests
-├── tests-quiz-year/
-└── API-CONTRACT.md  ACCOUNTS-SYNC.md  STUDENT-CENTRO-UPDATE.md
-```
-
-Deeper docs: [`API-CONTRACT.md`](API-CONTRACT.md) · [`ACCOUNTS-SYNC.md`](ACCOUNTS-SYNC.md) · [`STUDENT-CENTRO-UPDATE.md`](STUDENT-CENTRO-UPDATE.md) · [`functions-test/README.md`](functions-test/README.md) · [`functions-community/README.md`](functions-community/README.md)
-
-## 🛠️ Troubleshooting
-
-| Symptom | Fix |
-|---|---|
-| "Discover service is not reachable" | Deploy `functions:discover` first |
-| Leaderboard asks for an academic year | Re-select your year in **Settings → Academic profile** |
-| Index error on leaderboards / Discover | Wait for index build to finish, then retry |
-| Google sign-in blocked on Android | Expected inside WebViews — the app uses native Google sign-in instead |
-
-## 📄 License
-
-[MIT](../LICENSE) © 2026 Campus Loop Contributors
-
-<div align="center">
-<br/>
-
-[⬅ Back to platform overview](../README.md) &nbsp;·&nbsp; [⬆ Back to top](#-overview)
-
-</div>
+[MIT](../LICENSE)

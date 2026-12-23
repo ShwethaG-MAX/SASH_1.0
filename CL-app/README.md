@@ -1,177 +1,209 @@
-
 <div align="center">
 
-# ∞ CampusLoop — CL-App
+<img src="../assets/app-banner.svg" alt="Campus Loop App, with Sheynix" width="100%"/>
 
-### CampusLoop, built for Android.
+![Android](https://img.shields.io/badge/Android-7.0+-6d28d9?style=for-the-badge&logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-4f46e5?style=for-the-badge&logo=kotlin&logoColor=white)
+![FCM](https://img.shields.io/badge/Firebase_Messaging-2563eb?style=for-the-badge&logo=firebase&logoColor=white)
+
+**[Download the APK](app/release/app-release.apk)** · [Project overview](../README.md) · [Web and backend](../CL-web/README.md)
 
 </div>
 
-[![Android](https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com/)
-[![Kotlin](https://img.shields.io/badge/Language-Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
-[![Android Studio](https://img.shields.io/badge/IDE-Android_Studio-4285F4?style=for-the-badge&logo=androidstudio&logoColor=white)](https://developer.android.com/studio)
-[![WebView](https://img.shields.io/badge/UI-Android_WebView-3A76F0?style=for-the-badge)](https://developer.android.com/develop/ui/views/layout/webapps/webview)
-[![Firebase](https://img.shields.io/badge/Backend-Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)](https://firebase.google.com/)
+<p align="center"><img src="../assets/app-start.svg" width="100%" alt="Sheynix says: This is the Android app It shows the Campus Loop website inside a WebView and adds phone features the browser can’t offer as well."/></p>
 
-**The Android companion to CampusLoop.** An app-first experience that brings the CampusLoop web platform together with Android-native reminders, notifications, and app utilities.
+## Contents
 
+[Overview](#overview) · [Architecture](#architecture) · [Reminders and notifications](#reminders-and-notifications) · [Offline updates](#offline-updates) · [Build and run](#build-and-run) · [Troubleshooting](#troubleshooting)
 
----
+## Overview
 
-## 📱 Overview
-
-**CL-App** is the Android application for CampusLoop. It hosts the CampusLoop web experience inside an Android WebView while adding native Android capabilities that a browser-only experience cannot provide in the same way.
-
-The app is designed to keep the CampusLoop experience convenient on mobile—with app integration, notification handling, reminders, and update infrastructure alongside the web interface.
-
-## ✨ Features
-
-### 🌐 CampusLoop inside Android
-- CampusLoop web interface embedded in an Android WebView.
-- Integrated navigation between the Campus, Home, and Connect areas.
-- JavaScript bridge support for selected native/web interactions.
-- App-aware handling for links and navigation.
-
-### ⏰ Native alarms & reminders
-- Schedule reminders from the Android side.
-- Reminder scheduling and alarm receiver components.
-- Boot handling to restore scheduled reminders after device restart where permitted.
-- Local notification storage and notification utilities.
-- Designed for reminders that can be delivered independently of an open webpage.
-
-### 🔔 Notifications
-- Native notification handling and notification centre infrastructure.
-- Firebase Cloud Messaging integration for supported push notifications.
-- Push pathways for community, LinkLearn, resources, and announcements when configured on the backend.
-- Notification-related Android components and channels.
-
-### 🔄 App update infrastructure
-- Update manager and scheduler components.
-- Release manifest handling and semantic-version comparison.
-- Manifest verification and release-path handling.
-- Installer flow for supported app updates.
-
-> Exact notification delivery, alarm behavior, and update availability depend on Android permissions, device settings, release configuration, and Firebase setup.
-
-## 🧱 Architecture
-
-| Layer | Technology |
+| Item | Value |
 |---|---|
-| Android app | Kotlin |
-| UI container | Android WebView |
-| Web content | CampusLoop HTML assets |
-| Native bridge | JavaScript ↔ Kotlin bridge |
-| Notifications | Android notifications + Firebase Cloud Messaging |
-| Reminders | Android alarm scheduling / receivers |
-| App updates | In-app update infrastructure and signed release metadata |
-| Build system | Gradle |
+| App name | Campus Loop |
+| Application ID | `com.study.csehub` |
+| Version | 8.0 (code 8) |
+| Minimum / target SDK | 24 / 37 |
 
-## 📂 Project structure
+The website is bundled in the APK and served from `https://appassets.androidplatform.net/assets/`. The interface opens without a network. Features that need Firebase or external services still need a connection.
 
-```text
-CL-app/
-├── app/
-│   ├── src/main/
-│   │   ├── java/com/study/csehub/
-│   │   │   ├── MainActivity.kt
-│   │   │   ├── AlarmReceiver.kt
-│   │   │   ├── BootReceiver.kt
-│   │   │   ├── Notifs.kt
-│   │   │   ├── NotifStore.kt
-│   │   │   ├── ReminderScheduler.kt
-│   │   │   ├── Push.kt
-│   │   │   ├── ChatDocStore.kt
-│   │   │   ├── Cseanalyticsbridge.kt
-│   │   │   └── update/        # Update and release components
-│   │   │   └── ...
-│   │   ├── assets/            # Embedded CampusLoop web files
-│   │   └── AndroidManifest.xml
-│   └── ...
-├── gradle/
-├── gradlew
-└── README.md
+The app adds native Google sign-in, class and task reminders, push notifications, saving backups to a file, downloading chat documents and updates for the website inside it.
+
+<p align="center"><img src="../assets/divider-glow.svg" width="100%" alt=""/></p>
+
+## Architecture
+
+<p align="center"><img src="../assets/app-arch.svg" width="100%" alt="Sheynix says: Inside the app Kotlin handles alarms, notifications, files and updates. A bridge lets the web page ask for them."/></p>
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#ede9fe','primaryBorderColor':'#7c3aed','primaryTextColor':'#1e1b4b','secondaryColor':'#dbeafe','tertiaryColor':'#eff6ff','tertiaryTextColor':'#1e1b4b','lineColor':'#6366f1','actorBkg':'#ede9fe','actorBorder':'#7c3aed','actorTextColor':'#1e1b4b','signalColor':'#6366f1','signalTextColor':'#6366f1'}}}%%
+flowchart TB
+    subgraph App
+      W[WebView with website]
+      B[AndroidBridge]
+      AB[CseAnalyticsBridge]
+      R[ReminderScheduler]
+      N[Notifications and history]
+      C[ChatDocStore]
+      U[Update engine]
+    end
+    W <--> B
+    W --> AB
+    B --> R
+    B --> N
+    B --> C
+    U --> W
+    F[Firebase Cloud Messaging] --> N
+    H[Firebase Hosting] --> U
 ```
 
-## 🛠️ Built with
+### Source files
 
-- Kotlin
-- Android SDK
-- Android WebView
-- Gradle
-- Firebase / Firebase Cloud Messaging
-- Android AlarmManager and BroadcastReceivers
+| File in `app/src/main/java/com/study/csehub/` | Job |
+|---|---|
+| `MainActivity.kt` | WebView, bridge, links, back button, file and sign-in handling |
+| `ReminderScheduler.kt`, `AlarmReceiver.kt`, `BootReceiver.kt` | Alarms and re-arming them |
+| `Notifs.kt`, `NotifStore.kt` | Channels and saved history |
+| `CseMessagingService.kt`, `Push.kt` | Push messages and topic subscriptions |
+| `ChatDocStore.kt` | Verified local copies of chat documents |
+| `Cseanalyticsbridge.kt` | Native Firebase Analytics |
+| `update/` | Manifest check, download, install and rollback |
 
-## 🚀 Build & run
+### Bridge between web and app
 
-### Requirements
+| Purpose | `AndroidBridge` methods |
+|---|---|
+| Sign-in | `googleSignIn`, `googleSignOut`, `setUid` |
+| Reminders | `syncSchedule`, `canExactAlarms`, `openExactAlarmSettings` |
+| Notifications | `requestNotifPermission`, `getNotifStatus`, `openNotifSettings`, `setTopics`, `subscribeUserTopic`, `requestFcmToken`, `takePending`, `consumeLaunchRoute` |
+| Files | `saveFile`, `chatDoc`, `chatDocState`, `downloadChatFile`, `openChatFile` |
+| Info | `getAppVersionCode` |
 
-- Android Studio
-- Android SDK and a compatible JDK (use the version required by the Gradle project)
-- Android device or emulator
-- Firebase configuration for features that use Firebase
+### Navigation and safety
 
-### Open the project
+- App pages stay in the WebView. `http`, `https`, `mailto` and `tel` links open in other apps. Other schemes are blocked.
+- Back closes chat overlays and the Sheynix panel before going back a page.
+- Cleartext network traffic is disabled.
 
-1. Clone or download this repository.
-2. Open the **CL-app** folder in Android Studio.
-3. Allow Gradle to sync.
-4. Configure Firebase files and project settings if needed.
-5. Select a device/emulator and click **Run**.
+<p align="center"><img src="../assets/divider-glow.svg" width="100%" alt=""/></p>
 
-### Build an APK
+## Reminders and notifications
 
-In Android Studio: **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
+<p align="center"><img src="../assets/app-bell.svg" width="100%" alt="Sheynix says: Never miss a class Reminders are set as Android alarms, so they can ring while the app is closed. Push messages use channels."/></p>
 
-Or use the Gradle wrapper from the project directory:
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#ede9fe','primaryBorderColor':'#7c3aed','primaryTextColor':'#1e1b4b','secondaryColor':'#dbeafe','tertiaryColor':'#eff6ff','tertiaryTextColor':'#1e1b4b','lineColor':'#6366f1','actorBkg':'#ede9fe','actorBorder':'#7c3aed','actorTextColor':'#1e1b4b','signalColor':'#6366f1','signalTextColor':'#6366f1'}}}%%
+sequenceDiagram
+    participant W as Web page
+    participant S as ReminderScheduler
+    participant A as Android
+    W->>S: syncSchedule with the full list
+    S->>A: Set alarms
+    A->>S: Alarm fires
+    S->>A: Show notification
+    Note over S: Weekly classes re-arm themselves
+```
+
+- The website decides what to remind you about; Android decides when to wake up.
+- Alarms are set again after a reboot, an app update or a change to the exact-alarm permission.
+- An alarm that is more than 30 minutes late is not announced.
+
+**Channels:** class periods, tasks, community, academic calendar, LinkLearn, study resources, announcements, important updates, quiz and connections.
+
+**Two kinds of push**
+
+- *Topics* for chat, resources and announcements, following the switches in Settings. Year rooms and section announcements follow your profile. The sender of these is outside this repository.
+- *Personal* messages to your device token, such as quiz reminders and team invites, sent by Cloud Functions.
+
+<p align="center"><img src="../assets/divider-glow.svg" width="100%" alt=""/></p>
+
+## Offline updates
+
+<p align="center"><img src="../assets/app-update.svg" width="100%" alt="Sheynix says: Fresh without reinstalling New website versions arrive over the air. Each one is signed and checked, and a broken one is rolled back."/></p>
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#ede9fe','primaryBorderColor':'#7c3aed','primaryTextColor':'#1e1b4b','secondaryColor':'#dbeafe','tertiaryColor':'#eff6ff','tertiaryTextColor':'#1e1b4b','lineColor':'#6366f1','actorBkg':'#ede9fe','actorBorder':'#7c3aed','actorTextColor':'#1e1b4b','signalColor':'#6366f1','signalTextColor':'#6366f1'}}}%%
+flowchart TB
+    T[App start, network back, or every 6 hours] --> M[Fetch version.json]
+    M --> S{Signature and app version OK?}
+    S -->|No| K[Keep current site]
+    S -->|Yes| V{Newer version?}
+    V -->|No| K
+    V -->|Yes| D[Download ZIP, resume if interrupted]
+    D --> C[Check SHA-256 and every file]
+    C --> I[Atomic install]
+    I --> L[Switch at a safe moment]
+    L --> H{Page loads?}
+    H -->|Yes| OK[Confirm]
+    H -->|No| RB[Block version and roll back]
+```
+
+| Protection | Detail |
+|---|---|
+| Signature | ECDSA P-256 with SHA-256; public key in `UpdateConfig.kt` |
+| Hosts | HTTPS to `cse-c-hub.web.app` and `cse-c-hub.firebaseapp.com` only |
+| Size limits | 150 MB ZIP, 300 MB unpacked, 100 MB per file, 20,000 entries |
+| Extraction | Rejects path tricks, duplicates and zip bombs |
+| Health check | Page is probed 4 seconds after loading; up to 2 unconfirmed launches |
+
+A new version is used at the next launch, after a long time in the background, or when you tap reload. It is never swapped while you are using the page.
+
+### Publish a release
 
 ```bash
-./gradlew assembleDebug
+cd CL-web
+node tools/release/release.mjs build <version>
+node tools/release/release.mjs publish <version>
+node tools/release/release.mjs verify
+node tools/release/release.mjs rollback <version>
 ```
 
-On Windows:
+This updates the website inside the app. Changes to Kotlin code need a new APK.
 
-```bat
-gradlew.bat assembleDebug
+<p align="center"><img src="../assets/divider-glow.svg" width="100%" alt=""/></p>
+
+## Build and run
+
+<p align="center"><img src="../assets/app-build.svg" width="100%" alt="Sheynix says: Build your own APK Open the CL-app folder in Android Studio, sync Gradle and press Run. I’ll list what to change."/></p>
+
+1. Open `CL-app/` in Android Studio and let Gradle sync.
+2. Run on a device or emulator, or build from the terminal:
+
+```bash
+./gradlew assembleDebug      # gradlew.bat on Windows
+./gradlew testDebugUnitTest
 ```
 
-The debug APK is typically generated under `app/build/outputs/apk/debug/`.
+The debug APK is written to `app/build/outputs/apk/debug/`.
 
-## 🔑 Firebase & release configuration
+### Use your own Firebase project
 
-- Use a `google-services.json` file generated for your own Firebase Android app.
-- Enable Firebase Cloud Messaging and configure backend functions as required.
-- Keep signing credentials and private release keys outside source control.
-- Configure the release manifest, update endpoint, and signing verification values for your own release pipeline.
-- Do not publish private keys, tokens, or production credentials in the repository.
+- Replace `app/google-services.json` and add your signing certificate’s SHA-1 in Firebase for Google sign-in.
+- Change `BASE_URL` and `ALLOWED_HOSTS` in `update/UpdateConfig.kt`.
+- Create your own release key with `node tools/release/release.mjs init --android ../CL-app`, run from `CL-web`.
+- Keep the private key and your APK keystore out of Git.
 
-## ⚠️ Android permissions & behavior
+| Permission | Why |
+|---|---|
+| Internet, network state | Firebase and updates |
+| Post notifications | Reminders and push on Android 13+ |
+| Exact alarm | On-time reminders |
+| Boot completed | Restore alarms after restart |
+| Write storage (Android 9 and older) | Save downloads |
 
-- Notifications require notification permission on Android versions that enforce it.
-- Exact alarms and background execution may be restricted by Android version or device manufacturer.
-- Battery optimization can affect reminder timing; users may need to adjust device settings.
-- Boot restoration and push delivery depend on OS restrictions and app configuration.
+<p align="center"><img src="../assets/divider-glow.svg" width="100%" alt=""/></p>
 
-## 🧪 Development notes
+## Troubleshooting
 
-- Keep WebView and native bridge changes compatible with the CL-Web frontend.
-- Test notification permission flows and reminders on real devices, not only emulators.
-- Validate update manifests and release signatures before distributing builds.
-- Test on supported Android versions and account for OEM battery management.
+<p align="center"><img src="../assets/app-help.svg" width="100%" alt="Sheynix says: Stuck? Look here Permissions and battery settings cause most surprises. Check these first before changing any code."/></p>
 
-## 🤝 Contributing
+| Problem | Try this |
+|---|---|
+| No notifications | Allow notifications for the app and check the channel |
+| Reminders are late | Allow exact alarms and relax battery optimisation |
+| Google sign-in fails in your build | Check the SHA-1 and `google-services.json` |
+| Updates never arrive | Check the public key, `minimumAppVersion` and `release.mjs verify` |
 
-1. Create a focused branch for your change.
-2. Keep native Android functionality separate from web-only logic when possible.
-3. Test both the WebView experience and affected native features.
-4. Document permission, Firebase, or release-pipeline changes.
-5. Submit a pull request with a clear description and test notes.
+## License
 
-## 📄 License
-
-Add your preferred license file before distributing or accepting external contributions.
-
-<div align="center">
-
-**CampusLoop — Your campus, in your pocket.**
-
-</div>
+[MIT](../LICENSE)
